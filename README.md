@@ -61,15 +61,6 @@ function animate() {
 
 ---
 
-## Documentation
-
-📖 **[Integration Guide](./INTEGRATION_GUIDE.md)** - Complete integration guide with examples  
-📘 **[WebGPU Implementation](./WEBGPU_IMPLEMENTATION.md)** - WebGPU acceleration details  
-📗 **[API Reference](./API.md)** - Full API documentation  
-🔧 **[Troubleshooting](./TROUBLESHOOTING.md)** - Common issues and solutions  
-
----
-
 ## Key Concepts
 
 ### Performance Profiles
