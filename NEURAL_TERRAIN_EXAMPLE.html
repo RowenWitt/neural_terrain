@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Terrain - Multi-Model Test</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000;
+        }
+        
+        #controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            min-width: 220px;
+            line-height: 1.5;
+            transition: min-width 0.2s;
+        }
+        
+        #controls.collapsed {
+            min-width: auto;
+        }
+        
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        #controls.collapsed .controls-header {
+            margin-bottom: 0;
+        }
+        
+        .controls-header h3 {
+            margin: 0;
+            font-size: 14px;
+        }
+        
+        .collapse-btn {
+            background: #333;
+            border: none;
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .collapse-btn:hover {
+            background: #4499ff;
+        }
+        
+        #controlsContent {
+            transition: opacity 0.2s, max-height 0.3s;
+            overflow: hidden;
+        }
+        
+        #controls.collapsed #controlsContent {
+            display: none;
+        }
+        
+        h3 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+        }
+        
+        .control-group {
+            margin: 10px 0;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 11px;
+            color: #aaa;
+        }
+        
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #4499ff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .control-group input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            background: #4499ff;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .control-group select {
+            width: 100%;
+            padding: 6px 10px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        .control-group select:hover {
+            border-color: #4499ff;
+        }
+        
+        .control-group select:focus {
+            border-color: #4499ff;
+        }
+        
+        /* Toggle switch styling */
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            color: #ccc;
+        }
+        
+        .toggle-label input[type="checkbox"] {
+            display: none;
+        }
+        
+        .toggle-switch-container {
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+            margin-right: 10px;
+            position: relative;
+        }
+        
+        .toggle-switch {
+            display: block;
+            width: 36px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            transition: background 0.2s;
+            position: relative;
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #666;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.2s;
+        }
+        
+        .toggle-label input:checked + .toggle-switch {
+            background: #2266aa;
+        }
+        
+        .toggle-label input:checked + .toggle-switch::after {
+            background: #4499ff;
+            left: 18px;
+        }
+        
+        .toggle-text {
+            user-select: none;
+        }
+        
+        /* Select dropdown styling */
+        .control-group select {
+            width: 100%;
+            padding: 6px 10px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        .control-group select:hover {
+            border-color: #4499ff;
+        }
+        
+        .control-group select:focus {
+            border-color: #4499ff;
+        }
+        
+        /* Performance Panel */
+        #perfPanel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            min-width: 180px;
+        }
+        
+        #perfPanel.collapsed {
+            min-width: auto;
+        }
+        
+        .perf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        #perfPanel.collapsed .perf-header {
+            margin-bottom: 0;
+        }
+        
+        #perfPanel.collapsed #perfContent {
+            display: none;
+        }
+        
+        .perf-section {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .perf-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .perf-title {
+            color: #4499ff;
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        
+        .perf-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+        }
+        
+        .perf-row.note {
+            color: #666;
+            font-size: 9px;
+            font-style: italic;
+            justify-content: flex-start;
+        }
+        
+        .toggle-label.compact {
+            font-size: 11px;
+        }
+        
+        .toggle-label.compact .toggle-switch-container {
+            width: 30px;
+            height: 16px;
+        }
+        
+        .toggle-label.compact .toggle-switch {
+            width: 30px;
+            height: 16px;
+        }
+        
+        .toggle-label.compact .toggle-switch::after {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .toggle-label.compact input:checked + .toggle-switch::after {
+            left: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <div class="controls-header">
+            <h3>🏔️ Neural Terrain</h3>
+            <button id="collapseBtn" class="collapse-btn">−</button>
+        </div>
+        
+        <div id="controlsContent">
+            <div class="control-group">
+            <label for="verticalExag">Vertical Exaggeration: <span id="verticalExagValue">2x</span></label>
+            <input type="range" id="verticalExag" min="1" max="50" value="2" step="0.5">
+        </div>
+        
+        <div class="control-group">
+            <label for="colorMap">Color Map</label>
+            <select id="colorMap">
+                <option value="terrain" selected>Terrain</option>
+                <option value="hypsometric">Hypsometric (Atlas)</option>
+                <option value="bathymetry">Bathymetry (Ocean)</option>
+                <option value="grayscale">Grayscale</option>
+            </select>
+        </div>
+        
+        <div class="control-group">
+            <label class="toggle-label">
+                <span class="toggle-switch-container">
+                    <input type="checkbox" id="gridToggle" checked>
+                    <span class="toggle-switch"></span>
+                </span>
+                <span class="toggle-text">Lat/Long Grid</span>
+            </label>
+        </div>
+        
+        <div class="control-group">
+            <label class="toggle-label">
+                <span class="toggle-switch-container">
+                    <input type="checkbox" id="hillshadeToggle" checked>
+                    <span class="toggle-switch"></span>
+                </span>
+                <span class="toggle-text">Hillshading</span>
+            </label>
+        </div>
+        
+        <hr style="border: none; border-top: 1px solid #333; margin: 15px 0;">
+        
+        <div class="control-group">
+            <label for="sunElevation">Sun Elevation: <span id="sunElevationValue">45°</span></label>
+            <input type="range" id="sunElevation" min="0" max="90" value="45" step="1">
+        </div>
+        
+        <div class="control-group">
+            <label for="sunAzimuth">Sun Azimuth: <span id="sunAzimuthValue">180°</span></label>
+            <input type="range" id="sunAzimuth" min="0" max="360" value="180" step="1">
+        </div>
+        
+        <div class="control-group">
+            <label for="turbidity">Turbidity: <span id="turbidityValue">2</span></label>
+            <input type="range" id="turbidity" min="0" max="20" value="2" step="0.1">
+        </div>
+        
+        <div class="control-group">
+            <label for="rayleigh">Rayleigh: <span id="rayleighValue">1</span></label>
+            <input type="range" id="rayleigh" min="0" max="4" value="1" step="0.05">
+        </div>
+        
+        <div class="control-group">
+            <label for="mieCoefficient">Mie Coefficient: <span id="mieCoefficientValue">0.005</span></label>
+            <input type="range" id="mieCoefficient" min="0" max="0.1" value="0.005" step="0.001">
+        </div>
+        
+        <div class="control-group">
+            <label for="mieDirectionalG">Mie Directional: <span id="mieDirectionalGValue">0.7</span></label>
+            <input type="range" id="mieDirectionalG" min="0" max="1" value="0.7" step="0.01">
+        </div>
+        </div>
+    </div>
+    
+    <div id="perfPanel">
+        <div class="perf-header">
+            <span>📊 Performance</span>
+            <button id="perfCollapseBtn" class="collapse-btn">−</button>
+        </div>
+        <div id="perfContent">
+            <div class="perf-section">
+                <div class="perf-title">Rendering</div>
+                <div class="perf-row"><span>FPS:</span><span id="fps">-</span></div>
+                <div class="perf-row"><span>Draw Calls:</span><span id="drawCalls">-</span></div>
+                <div class="perf-row"><span>Triangles:</span><span id="triangles">-</span></div>
+            </div>
+            
+            <div class="perf-section">
+                <div class="perf-title">Workers</div>
+                <div class="perf-row"><span>Backend:</span><span id="workerBackend">-</span></div>
+                <div class="perf-row"><span>Active/Total:</span><span id="workerStatus">-</span></div>
+                <div class="perf-row"><span>Queue:</span><span id="queueLength">-</span></div>
+            </div>
+            
+            <div class="perf-section">
+                <div class="perf-title">Tiles</div>
+                <div class="perf-row"><span>LOD:</span><span id="lod">-</span></div>
+                <div class="perf-row"><span>Loaded:</span><span id="tiles">-</span></div>
+                <div class="perf-row"><span>In Flight:</span><span id="inFlight">-</span></div>
+            </div>
+            
+            <div class="perf-section">
+                <div class="perf-title">Memory</div>
+                <div class="perf-row"><span>JS Heap:</span><span id="jsHeap">-</span></div>
+                <div class="perf-row"><span>Cache:</span><span id="cacheMemory">-</span></div>
+                <div class="perf-row"><span>Cache Tiles:</span><span id="cacheTiles">-</span></div>
+                <div class="perf-row"><span>Hit Rate:</span><span id="cacheHitRate">-</span></div>
+            </div>
+            
+            <div class="perf-section">
+                <div class="perf-title">GPU Mode</div>
+                <div class="perf-row">
+                    <label class="toggle-label compact">
+                        <span class="toggle-switch-container">
+                            <input type="checkbox" id="webgpuToggle" checked>
+                            <span class="toggle-switch"></span>
+                        </span>
+                        <span class="toggle-text">WebGPU</span>
+                    </label>
+                </div>
+                <div class="perf-row note">Requires reload to apply</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+    }
+    </script>
+    
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { Sky } from 'three/addons/objects/Sky.js';
+        import { NeuralTerrain } from './index.js';
+        
+        
+        // ===========================================
+        // Lat/Long Grid Creation
+        // ===========================================
+        
+        /**
+         * Create a lat/long grid with distance-based fading
+         * @param {THREE} THREE - Three.js library
+         * @param {Object} gridBounds - Geographic bounds for the grid {north, south, east, west}
+         * @param {Object} terrainBounds - Geographic bounds for coordinate origin (terrain center)
+         * @param {Object} options - Grid options
+         * @returns {THREE.Group} Grid group with update method
+         */
+        function createLatLongGrid(THREE, gridBounds, terrainBounds, options = {}) {
+            const {
+                yOffset = -2,           // Below terrain (in km, since terrain uses km)
+                majorColor = 0x3388ff,
+                minorColor = 0x1a4488,
+                labelColor = '#88ccff',
+                majorStep = 1,          // Degrees between major lines
+                minorStep = 0.25,       // Degrees between minor lines (0 to disable)
+                fadeStart = 150,        // km - start fading
+                fadeEnd = 500,          // km - fully faded
+                majorOpacity = 0.6,
+                minorOpacity = 0.25,
+            } = options;
+            
+            const group = new THREE.Group();
+            group.name = 'latLongGrid';
+            
+            // Coordinate conversion (matching MeshFactory) - use TERRAIN bounds for origin
+            const latScale = 111.0;
+            const centerLat = (terrainBounds.north + terrainBounds.south) / 2;
+            const lonScale = 111.0 * Math.cos(centerLat * Math.PI / 180);
+            
+            function geoToWorld(lat, lon) {
+                return {
+                    x: (terrainBounds.east - lon) * lonScale,
+                    z: (lat - terrainBounds.south) * latScale
+                };
+            }
+            
+            // Shader material for distance-based fading
+            function createGridMaterial(color, opacity) {
+                return new THREE.ShaderMaterial({
+                    uniforms: {
+                        color: { value: new THREE.Color(color) },
+                        opacity: { value: opacity },
+                        fadeStart: { value: fadeStart },
+                        fadeEnd: { value: fadeEnd },
+                        cameraPos: { value: new THREE.Vector3() }
+                    },
+                    vertexShader: `
+                        varying vec3 vWorldPosition;
+                        void main() {
+                            vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                            vWorldPosition = worldPosition.xyz;
+                            gl_Position = projectionMatrix * viewMatrix * worldPosition;
+                        }
+                    `,
+                    fragmentShader: `
+                        uniform vec3 color;
+                        uniform float opacity;
+                        uniform float fadeStart;
+                        uniform float fadeEnd;
+                        uniform vec3 cameraPos;
+                        varying vec3 vWorldPosition;
+                        
+                        void main() {
+                            float dist = distance(vWorldPosition, cameraPos);
+                            float alpha = opacity * (1.0 - smoothstep(fadeStart, fadeEnd, dist));
+                            if (alpha < 0.01) discard;
+                            gl_FragColor = vec4(color, alpha);
+                        }
+                    `,
+                    transparent: true,
+                    depthWrite: false,
+                    side: THREE.DoubleSide
+                });
+            }
+            
+            const majorMaterial = createGridMaterial(majorColor, majorOpacity);
+            const minorMaterial = createGridMaterial(minorColor, minorOpacity);
+            
+            // Store materials for updates
+            group.userData.materials = [majorMaterial, minorMaterial];
+            
+            // Create line helper
+            function createLine(x1, z1, x2, z2, material) {
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(x1, yOffset, z1),
+                    new THREE.Vector3(x2, yOffset, z2)
+                ]);
+                return new THREE.Line(geometry, material);
+            }
+            
+            // Generate latitude lines (horizontal, constant lat)
+            for (let lat = gridBounds.south; lat <= gridBounds.north; lat += minorStep || majorStep) {
+                const isMajor = Math.abs(lat % majorStep) < 0.001 || Math.abs(lat % majorStep - majorStep) < 0.001;
+                const material = isMajor ? majorMaterial : minorMaterial;
+                
+                if (!minorStep && !isMajor) continue;
+                
+                const west = geoToWorld(lat, gridBounds.west);
+                const east = geoToWorld(lat, gridBounds.east);
+                
+                group.add(createLine(west.x, west.z, east.x, east.z, material));
+            }
+            
+            // Generate longitude lines (vertical, constant lon)
+            for (let lon = gridBounds.west; lon <= gridBounds.east; lon += minorStep || majorStep) {
+                const isMajor = Math.abs(lon % majorStep) < 0.001 || Math.abs(lon % majorStep - majorStep) < 0.001;
+                const material = isMajor ? majorMaterial : minorMaterial;
+                
+                if (!minorStep && !isMajor) continue;
+                
+                const south = geoToWorld(gridBounds.south, lon);
+                const north = geoToWorld(gridBounds.north, lon);
+                
+                group.add(createLine(south.x, south.z, north.x, north.z, material));
+            }
+            
+            // Create text labels for major intersections
+            const labels = new THREE.Group();
+            labels.name = 'gridLabels';
+            
+            function createLabel(text, x, z) {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 256;
+                canvas.height = 64;
+                
+                ctx.fillStyle = 'transparent';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.font = 'bold 32px monospace';
+                ctx.fillStyle = labelColor;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                texture.minFilter = THREE.LinearFilter;
+                
+                const spriteMaterial = new THREE.SpriteMaterial({
+                    map: texture,
+                    transparent: true,
+                    depthTest: true,
+                    depthWrite: false
+                });
+                
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.position.set(x, yOffset + 1, z);
+                sprite.scale.set(30, 7.5, 1);  // Scale in km
+                
+                return sprite;
+            }
+            
+            // Add labels at major intersections
+            for (let lat = Math.ceil(gridBounds.south); lat <= Math.floor(gridBounds.north); lat += majorStep) {
+                for (let lon = Math.ceil(gridBounds.west); lon <= Math.floor(gridBounds.east); lon += majorStep) {
+                    const pos = geoToWorld(lat, lon);
+                    const latStr = `${Math.abs(lat)}°${lat >= 0 ? 'N' : 'S'}`;
+                    const lonStr = `${Math.abs(lon)}°${lon >= 0 ? 'E' : 'W'}`;
+                    labels.add(createLabel(`${latStr}, ${lonStr}`, pos.x, pos.z));
+                }
+            }
+            
+            group.add(labels);
+            
+            // Update method to call each frame (updates camera position in shaders)
+            group.update = function(camera) {
+                const camPos = camera.position;
+                for (const material of group.userData.materials) {
+                    material.uniforms.cameraPos.value.copy(camPos);
+                }
+            };
+            
+            return group;
+        }
+        
+        // ===========================================
+        // Main Application
+        // ===========================================
+        
+        // Setup scene
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000a1a);
+        
+        const camera = new THREE.PerspectiveCamera(
+            60,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            10000
+        );
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+        
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 0.001;  // Allow much closer zoom (~1 meter)
+        controls.maxDistance = 2000;
+        
+        // Swap pan and rotate: left click = pan, right click = rotate
+        controls.mouseButtons = {
+            LEFT: THREE.MOUSE.PAN,
+            MIDDLE: THREE.MOUSE.DOLLY,
+            RIGHT: THREE.MOUSE.ROTATE
+        };
+        
+        // Touch controls: one finger = pan, two finger = dolly/rotate
+        controls.touches = {
+            ONE: THREE.TOUCH.PAN,
+            TWO: THREE.TOUCH.DOLLY_ROTATE
+        };
+        
+        // Speed adjustments - faster when zoomed in
+        controls.zoomSpeed = 2.0;
+        controls.panSpeed = 1.5;
+        controls.rotateSpeed = 0.8;
+        
+        // Calculate terrain center (37°N, -122°W - the boundary!)
+        const BOUNDS = { north: 39, south: 35, east: -120, west: -124 };
+        const centerLat = 37;  // Right at the boundary
+        const centerLon = -122;
+        const latScale = 111.0;
+        const lonScale = 111.0 * Math.cos(centerLat * Math.PI / 180);
+        const terrainCenterX = (BOUNDS.east - centerLon) * lonScale;
+        const terrainCenterZ = (centerLat - BOUNDS.south) * latScale;
+        
+        // Position camera above the boundary - 2x higher than before
+        camera.position.set(terrainCenterX, 800, terrainCenterZ - 300);
+        controls.target.set(terrainCenterX, 0, terrainCenterZ);
+        
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+        directionalLight.position.set(1, 3, 2);
+        scene.add(directionalLight);
+        
+        // Sky with Rayleigh scattering
+        const sky = new Sky();
+        sky.scale.setScalar(450000);
+        scene.add(sky);
+        
+        // Sun position helper
+        const sunPosition = new THREE.Vector3();
+        
+        // Sky uniforms
+        const skyUniforms = sky.material.uniforms;
+        skyUniforms['turbidity'].value = 2;
+        skyUniforms['rayleigh'].value = 1;
+        skyUniforms['mieCoefficient'].value = 0.005;
+        skyUniforms['mieDirectionalG'].value = 0.7;
+        
+        // Sun state
+        let sunElevation = 45;
+        let sunAzimuth = 180;
+        
+        function updateSun() {
+            const phi = THREE.MathUtils.degToRad(90 - sunElevation);
+            const theta = THREE.MathUtils.degToRad(sunAzimuth);
+            
+            sunPosition.setFromSphericalCoords(1, phi, theta);
+            
+            // Update sky shader
+            skyUniforms['sunPosition'].value.copy(sunPosition);
+            
+            // Update directional light to match sun
+            directionalLight.position.copy(sunPosition).multiplyScalar(1000);
+            
+            // Adjust light intensity based on sun elevation
+            const intensityFactor = Math.max(0.1, Math.sin(THREE.MathUtils.degToRad(sunElevation)));
+            directionalLight.intensity = intensityFactor * 1.2;
+            
+            // Warm color at low sun angles
+            const warmth = 1 - (sunElevation / 90) * 0.3;
+            directionalLight.color.setRGB(1, warmth, warmth * 0.9);
+        }
+        
+        updateSun();
+        
+        // Remove dark background, let sky show through
+        scene.background = null;
+        
+        // Create lat/long grid FIRST (so it's underneath)
+        // Extend grid bounds by 2 degrees in each direction
+        const GRID_BOUNDS = {
+            north: BOUNDS.north + 2,  // 41
+            south: BOUNDS.south - 2,  // 33
+            east: BOUNDS.east + 2,    // -118
+            west: BOUNDS.west - 2     // -126
+        };
+        const grid = createLatLongGrid(THREE, GRID_BOUNDS, BOUNDS, {
+            yOffset: -2,
+            majorStep: 1,
+            minorStep: 0.25,
+            fadeStart: 150,
+            fadeEnd: 600,
+            majorColor: 0x4499ff,
+            minorColor: 0x224488,
+            majorOpacity: 0.7,
+            minorOpacity: 0.3
+        });
+        scene.add(grid);
+        console.log('🗺️ Lat/long grid added');
+        
+        // Stats tracking
+        let northTileCount = 0;
+        let southTileCount = 0;
+        
+        // Check WebGPU preference from localStorage
+        const storedWebGPU = localStorage.getItem('neuralTerrain_webgpu');
+        const useWebGPU = storedWebGPU === null ? 'auto' : (storedWebGPU === 'true');
+        
+        // Create terrain with TWO MODELS (same model, different bounds!)
+        const terrain = new NeuralTerrain({
+            models: [
+                {
+                    id: 'norcal-north',
+                    modelUrl: './models/norcal/terrain_model.onnx',
+                    configUrl: './models/norcal/terrain_model_config.json',
+                    priority: 1,  // Both have same priority
+                    // Override bounds to only handle northern half
+                    bounds: {
+                        north: 39,
+                        south: 37,  // Split at 37°N
+                        east: -120,
+                        west: -124
+                    }
+                },
+                {
+                    id: 'norcal-south',
+                    modelUrl: './models/norcal/terrain_model.onnx',
+                    configUrl: './models/norcal/terrain_model_config.json',
+                    priority: 2,  // Both have same priority
+                    // Override bounds to only handle southern half
+                    bounds: {
+                        north: 37,  // Split at 37°N
+                        south: 35,
+                        east: -120,
+                        west: -124
+                    }
+                }
+            ],
+            
+            profile: 'medium',
+            debug: 'debug',  // Show model routing in console
+            useWebGPU: useWebGPU,
+            THREE: THREE,
+            
+            onLODChange: (oldLevel, newLevel) => {
+                console.log(`🔄 LOD: ${oldLevel?.name} → ${newLevel.name}`);
+                document.getElementById('lod').textContent = newLevel.name;
+            },
+            
+            onTileLoad: (tile, modelId) => {
+                // Track which model generated each tile
+                if (modelId === 'norcal-north') {
+                    northTileCount++;
+                } else if (modelId === 'norcal-south') {
+                    southTileCount++;
+                }
+                // Stats are now updated in updatePerfStats()
+            }
+        });
+        
+        // FPS tracking (must be declared before animate() is called)
+        let frameCount = 0;
+        let lastFpsUpdate = performance.now();
+        let currentFps = 0;
+        
+        // Stats update (throttled to avoid DOM thrashing)
+        let lastStatsUpdate = 0;
+        const statsUpdateInterval = 500; // ms
+        
+        // Initialize
+        try {
+            console.log('🚀 Initializing multi-model terrain...');
+            console.log('📍 Boundary at 37°N latitude');
+            
+            await terrain.initialize();
+            scene.add(terrain.getGroup());
+            
+            // Set initial vertical exaggeration to 2x
+            terrain.setVerticalExaggeration(2);
+            
+            // Setup collapse/expand button
+            const collapseBtn = document.getElementById('collapseBtn');
+            const controlsPanel = document.getElementById('controls');
+            collapseBtn.addEventListener('click', () => {
+                controlsPanel.classList.toggle('collapsed');
+                collapseBtn.textContent = controlsPanel.classList.contains('collapsed') ? '+' : '−';
+            });
+            
+            // Setup vertical exaggeration slider
+            const verticalExagSlider = document.getElementById('verticalExag');
+            const verticalExagValue = document.getElementById('verticalExagValue');
+            
+            verticalExagSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                verticalExagValue.textContent = `${value}x`;
+                terrain.setVerticalExaggeration(value);
+            });
+            
+            // Setup grid toggle
+            const gridToggle = document.getElementById('gridToggle');
+            gridToggle.addEventListener('change', (e) => {
+                grid.visible = e.target.checked;
+            });
+            
+            // Setup color map selector - uses new NeuralTerrain API
+            const colorMapSelect = document.getElementById('colorMap');
+            colorMapSelect.addEventListener('change', (e) => {
+                terrain.setColorMap(e.target.value);
+                console.log(`🎨 Color map changed to: ${e.target.value}`);
+            });
+            
+            // Setup hillshade toggle - uses new NeuralTerrain API
+            const hillshadeToggle = document.getElementById('hillshadeToggle');
+            hillshadeToggle.addEventListener('change', (e) => {
+                terrain.setHillshade(e.target.checked);
+                console.log(`🌄 Hillshading: ${e.target.checked ? 'enabled' : 'disabled'}`);
+            });
+            
+            // Setup sun elevation slider
+            const sunElevationSlider = document.getElementById('sunElevation');
+            const sunElevationValue = document.getElementById('sunElevationValue');
+            sunElevationSlider.addEventListener('input', (e) => {
+                sunElevation = parseFloat(e.target.value);
+                sunElevationValue.textContent = `${sunElevation}°`;
+                updateSun();
+            });
+            
+            // Setup sun azimuth slider
+            const sunAzimuthSlider = document.getElementById('sunAzimuth');
+            const sunAzimuthValue = document.getElementById('sunAzimuthValue');
+            sunAzimuthSlider.addEventListener('input', (e) => {
+                sunAzimuth = parseFloat(e.target.value);
+                sunAzimuthValue.textContent = `${sunAzimuth}°`;
+                updateSun();
+            });
+            
+            // Setup turbidity slider
+            const turbiditySlider = document.getElementById('turbidity');
+            const turbidityValue = document.getElementById('turbidityValue');
+            turbiditySlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                turbidityValue.textContent = value.toFixed(1);
+                skyUniforms['turbidity'].value = value;
+            });
+            
+            // Setup rayleigh slider
+            const rayleighSlider = document.getElementById('rayleigh');
+            const rayleighValue = document.getElementById('rayleighValue');
+            rayleighSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                rayleighValue.textContent = value.toFixed(2);
+                skyUniforms['rayleigh'].value = value;
+            });
+            
+            // Setup mie coefficient slider
+            const mieCoefficientSlider = document.getElementById('mieCoefficient');
+            const mieCoefficientValue = document.getElementById('mieCoefficientValue');
+            mieCoefficientSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                mieCoefficientValue.textContent = value.toFixed(3);
+                skyUniforms['mieCoefficient'].value = value;
+            });
+            
+            // Setup mie directional slider
+            const mieDirectionalGSlider = document.getElementById('mieDirectionalG');
+            const mieDirectionalGValue = document.getElementById('mieDirectionalGValue');
+            mieDirectionalGSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                mieDirectionalGValue.textContent = value.toFixed(2);
+                skyUniforms['mieDirectionalG'].value = value;
+            });
+            
+            // Apply initial hillshade setting (enabled by default)
+            terrain.setHillshade(true);
+            
+            // Setup performance panel collapse
+            const perfCollapseBtn = document.getElementById('perfCollapseBtn');
+            const perfPanel = document.getElementById('perfPanel');
+            perfCollapseBtn.addEventListener('click', () => {
+                perfPanel.classList.toggle('collapsed');
+                perfCollapseBtn.textContent = perfPanel.classList.contains('collapsed') ? '+' : '−';
+            });
+            
+            // WebGPU toggle (stored in localStorage, requires reload)
+            const webgpuToggle = document.getElementById('webgpuToggle');
+            const storedWebGPU = localStorage.getItem('neuralTerrain_webgpu');
+            if (storedWebGPU !== null) {
+                webgpuToggle.checked = storedWebGPU === 'true';
+            }
+            webgpuToggle.addEventListener('change', (e) => {
+                localStorage.setItem('neuralTerrain_webgpu', e.target.checked);
+                console.log(`🖥️ WebGPU ${e.target.checked ? 'enabled' : 'disabled'} - reload to apply`);
+            });
+            
+            console.log('✅ Multi-model terrain initialized');
+            console.log('🟢 NorCal-North handles: 37°N - 39°N');
+            console.log('🔵 NorCal-South handles: 35°N - 37°N');
+            console.log('');
+            console.log('💡 Watch the "Model distribution" logs to see routing in action!');
+            
+            // Start render loop
+            animate();
+        } catch (error) {
+            console.error('❌ Failed to initialize:', error);
+            document.getElementById('controls').innerHTML += 
+                `<div style="color: #ff4444; margin-top: 10px;">Error: ${error.message}</div>`;
+        }
+        
+        function updatePerfStats() {
+            const now = performance.now();
+            if (now - lastStatsUpdate < statsUpdateInterval) return;
+            lastStatsUpdate = now;
+            
+            // FPS
+            document.getElementById('fps').textContent = currentFps;
+            
+            // Renderer info
+            const info = renderer.info;
+            document.getElementById('drawCalls').textContent = info.render.calls;
+            document.getElementById('triangles').textContent = info.render.triangles.toLocaleString();
+            
+            // Worker/backend info
+            if (terrain && terrain.tileGenerator) {
+                const backendStats = terrain.tileGenerator.getBackendStats();
+                const workerInfo = terrain.tileGenerator.getWorkerInfo();
+                const busyWorkers = workerInfo.filter(w => w.busy).length;
+                const totalWorkers = workerInfo.length;
+                
+                const backend = backendStats.webgpu > 0 ? 'WebGPU' : 'WASM';
+                document.getElementById('workerBackend').textContent = backend;
+                document.getElementById('workerStatus').textContent = `${busyWorkers}/${totalWorkers}`;
+                document.getElementById('queueLength').textContent = terrain.tileGenerator.taskQueue?.length || 0;
+            }
+            
+            // Tile info
+            if (terrain) {
+                const stats = terrain.getStats();
+                document.getElementById('lod').textContent = stats.currentLOD || '-';
+                document.getElementById('tiles').textContent = stats.loadedTiles;
+                document.getElementById('inFlight').textContent = stats.inflightRequests;
+                
+                // Cache info
+                document.getElementById('cacheMemory').textContent = `${stats.cache.memoryMB} MB`;
+                document.getElementById('cacheTiles').textContent = `${stats.cache.tiles}/${stats.cache.maxTiles}`;
+                document.getElementById('cacheHitRate').textContent = stats.cache.hitRate;
+            }
+            
+            // JS Heap (if available)
+            if (performance.memory) {
+                const heapMB = (performance.memory.usedJSHeapSize / 1024 / 1024).toFixed(1);
+                document.getElementById('jsHeap').textContent = `${heapMB} MB`;
+            } else {
+                document.getElementById('jsHeap').textContent = 'N/A';
+            }
+        }
+        
+        // Render loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // FPS calculation
+            frameCount++;
+            const now = performance.now();
+            if (now - lastFpsUpdate >= 1000) {
+                currentFps = frameCount;
+                frameCount = 0;
+                lastFpsUpdate = now;
+            }
+            
+            controls.update();
+            
+            // Update grid (for distance fade)
+            grid.update(camera);
+            
+            if (terrain) {
+                terrain.update(camera, { target: controls.target });
+            }
+            
+            renderer.render(scene, camera);
+            
+            // Update performance stats
+            updatePerfStats();
+        }
+        
+        // Handle resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Expose for debugging
+        window.terrain = terrain;
+        window.camera = camera;
+        window.controls = controls;
+        window.grid = grid;
+    </script>
+</body>
+</html>

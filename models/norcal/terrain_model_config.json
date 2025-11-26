@@ -1,0 +1,36 @@
+{
+  "model_name": "terrain_model",
+  "version": "1.0",
+  "architecture": "MultiScaleFourier",
+  "input_shape": [
+    2
+  ],
+  "output_shape": [
+    1
+  ],
+  "bounds": {
+    "lat_min": 35.0,
+    "lat_max": 39.0,
+    "lon_min": -124.0,
+    "lon_max": -120.0
+  },
+  "normalization": {
+    "coords": {
+      "type": "minmax",
+      "lat_min": 35.0,
+      "lat_max": 39.0,
+      "lon_min": -124.0,
+      "lon_max": -120.0
+    },
+    "elevation": {
+      "type": "zscore",
+      "mean": 88.6738510131836,
+      "std": 219.2081756591797
+    }
+  },
+  "metadata": {
+    "model_size_bytes": 3554242,
+    "model_parameters": 887809,
+    "exported_with": "PyTorch 2.3.1, Python 3.12.10"
+  }
+}

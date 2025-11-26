@@ -1,0 +1,58 @@
+{
+  "name": "neural-terrain",
+  "version": "1.0.0",
+  "description": "High-performance neural network terrain rendering for Three.js with WebGPU acceleration",
+  "main": "NeuralTerrain.js",
+  "type": "module",
+  "keywords": [
+    "terrain",
+    "neural-network",
+    "webgpu",
+    "threejs",
+    "3d",
+    "terrain-generation",
+    "onnx",
+    "machine-learning",
+    "terrain-rendering",
+    "realtime"
+  ],
+  "author": "Your Name <rowenwitt@protonmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RowenWitt/neural-terrain.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RowenWitt/neural-terrain/issues"
+  },
+  "homepage": "https://github.com/RowenWitt/neural-terrain#readme",
+  "files": [
+    "NeuralTerrain.js",
+    "TileWorker.js",
+    "index.js",
+    "core/",
+    "utils/",
+    "scheduling/",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "import": "./NeuralTerrain.js",
+      "default": "./NeuralTerrain.js"
+    },
+    "./errors": "./core/Errors.js",
+    "./progress": "./core/ProgressTracker.js"
+  },
+  "peerDependencies": {
+    "three": ">=0.150.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "scripts": {
+    "prepublishOnly": "node scripts/check-version.js"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}
