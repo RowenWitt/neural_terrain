@@ -296,7 +296,7 @@ If you use neural-terrain in your project, we'd greatly appreciate:
 
 - **NPM Package**: https://www.npmjs.com/package/neural-terrain
 - **GitHub**: https://github.com/RowenWitt/neural-terrain
-- **Live Demo**: https://RowenWitt.github.io/neural-terrain
+- **Live Demo**: https://rowenwitt.github.io/neural_terrain/NEURAL_TERRAIN_EXAMPLE
 - **Issues**: https://github.com/RowenWitt/neural-terrain/issues
 
 ---

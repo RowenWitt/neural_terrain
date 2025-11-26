@@ -392,6 +392,11 @@
         </div>
         <div id="perfContent">
             <div class="perf-section">
+                <div class="perf-title">Device</div>
+                <div class="perf-row"><span>Profile:</span><span id="deviceProfile">-</span></div>
+            </div>
+            
+            <div class="perf-section">
                 <div class="perf-title">Rendering</div>
                 <div class="perf-row"><span>FPS:</span><span id="fps">-</span></div>
                 <div class="perf-row"><span>Draw Calls:</span><span id="drawCalls">-</span></div>
@@ -808,6 +813,23 @@
             useWebGPU: useWebGPU,
             THREE: THREE,
             
+            // Mobile detection - disable ultra-high LOD to prevent crashes
+            profileOverrides: (() => {
+                const isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                if (isMobile) {
+                    console.log('📱 Mobile detected - disabling ultra LOD');
+                    return {
+                        lodLevels: [
+                            { name: 'far', zoom: 8, resolution: 64, minAltitude: 150, maxAltitude: Infinity },
+                            { name: 'medium', zoom: 9, resolution: 128, minAltitude: 40, maxAltitude: 150 },
+                            { name: 'near', zoom: 10, resolution: 192, minAltitude: 0, maxAltitude: 40 }
+                            // No zoom 11 "ultra" - too memory intensive for mobile
+                        ]
+                    };
+                }
+                return {}; // Desktop gets default LOD levels
+            })(),
+            
             onLODChange: (oldLevel, newLevel) => {
                 console.log(`🔄 LOD: ${oldLevel?.name} → ${newLevel.name}`);
                 document.getElementById('lod').textContent = newLevel.name;
@@ -840,6 +862,11 @@
             
             await terrain.initialize();
             scene.add(terrain.getGroup());
+            
+            // Display device profile
+            const isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const profileName = isMobile ? 'mobile' : 'desktop';
+            document.getElementById('deviceProfile').textContent = profileName;
             
             // Set initial vertical exaggeration to 2x
             terrain.setVerticalExaggeration(2);
