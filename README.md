@@ -1,6 +1,6 @@
 # Neural Terrain
 
-High-performance neural network terrain rendering for Three.js with WebGPU acceleration.
+Neural network terrain rendering for Three.js with WebGPU acceleration.
 
 [![npm version](https://badge.fury.io/js/neural-terrain.svg)](https://www.npmjs.com/package/neural-terrain)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -12,7 +12,6 @@ High-performance neural network terrain rendering for Three.js with WebGPU accel
 **Multi-Model Support** - Seamlessly blend multiple geographic regions  
 **Dynamic LOD** - 4 levels of detail with smooth transitions  
 **Smart Caching** - LRU cache with configurable limits  
-**Production Ready** - Battle-tested, optimized, documented  
 
 ---
 
@@ -280,8 +279,6 @@ MIT License - see [LICENSE](./LICENSE) file for details.
 ## Attribution
 
 **Neural terrain is free to use under the MIT License.**
-
-If you use neural-terrain in your project, we'd greatly appreciate:
 
 ### Required (MIT License)
 - ✅ Include the MIT License text in your distribution
